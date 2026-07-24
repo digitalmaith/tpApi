@@ -1,0 +1,176 @@
+<!-- dashboard.html -->
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6 md:p-8">
+  <div class="mx-auto max-w-6xl">
+    <!-- En-tête du tableau de bord -->
+    <div class="mb-8 flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-bold text-slate-800 tracking-tight">
+          📊 Historique des transactions
+        </h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Gérez et suivez toutes vos transactions en temps réel
+        </p>
+      </div>
+      <div class="hidden md:block">
+        <span class="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-700">
+          <span class="mr-1.5 h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          En direct
+        </span>
+      </div>
+    </div>
+    <!-- Formulaire amélioré -->
+<div class="mx-auto max-w-6xl px-6 md:px-8 my-8">
+  <div class="rounded-2xl bg-white p-6 shadow-sm border border-slate-200">
+    <div class="mb-4 flex items-center gap-2">
+      <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-200">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-semibold text-slate-800">Nouvelle transaction</h3>
+    </div>
+
+    <form [formGroup]="transactionForm" (ngSubmit)="onSubmit()" class="space-y-4">
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-slate-700">
+          Titre
+          <span class="text-red-500">*</span>
+        </label>
+        <input
+          formControlName="title"
+          placeholder="Ex: Achat de fournitures"
+          class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition-all duration-200 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none disabled:bg-slate-50 disabled:cursor-not-allowed"
+          [class.border-red-300]="transactionForm.get('title')?.invalid && transactionForm.get('title')?.touched"
+        />
+        @if (transactionForm.get('title')?.invalid && transactionForm.get('title')?.touched) {
+          <p class="mt-1 text-xs text-red-500">
+            Le titre est obligatoire
+          </p>
+        }
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-slate-700">
+          Description
+        </label>
+        <textarea
+          formControlName="body"
+          placeholder="Décrivez votre transaction en quelques mots..."
+          rows="3"
+          class="w-full resize-y rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition-all duration-200 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none disabled:bg-slate-50 disabled:cursor-not-allowed"
+        ></textarea>
+        <p class="mt-1 text-xs text-slate-400">
+          {{ transactionForm.get('body')?.value?.length || 0 }} caractères
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3 pt-2">
+        <button
+          type="submit"
+          [disabled]="transactionForm.invalid"
+          class="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-2.5 text-sm font-medium text-white shadow-md shadow-blue-200 transition-all duration-200 hover:from-blue-700 hover:to-blue-800 hover:shadow-lg hover:shadow-blue-300/50 focus:ring-2 focus:ring-blue-500/20 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-md"
+        >
+          <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Soumettre
+        </button>
+        <button
+          type="reset"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-6 py-2.5 text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-slate-50 hover:border-slate-400"
+          (click)="transactionForm.reset()"
+        >
+          Effacer
+        </button>
+        @if (transactionForm.invalid) {
+          <span class="text-xs text-amber-600">
+            ⚠️ Formulaire incomplet
+          </span>
+        }
+      </div>
+    </form>
+  </div>
+</div>
+    <!-- État de chargement -->
+    @if (transactions() === undefined) {
+      <div class="flex flex-col items-center justify-center rounded-2xl bg-white p-12 shadow-sm border border-slate-200">
+        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-50">
+          <svg class="h-6 w-6 animate-spin text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-slate-600">Chargement des données en cours...</p>
+        <p class="mt-1 text-xs text-slate-400">Veuillez patienter quelques instants</p>
+      </div>
+    } @else {
+      <!-- Grille des transactions -->
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        @for (transaction of transactions(); track transaction.id) {
+          <div class="group relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border border-slate-200/80 hover:border-blue-200">
+            <!-- Badge de statut (exemple) -->
+            <div class="absolute right-4 top-4">
+              <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20">
+                {{ transaction.status || 'Actif' }}
+              </span>
+            </div>
+
+            <!-- Icône et titre -->
+            <div class="mb-3 flex items-start gap-3">
+              <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-200">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-base font-semibold text-slate-800 truncate group-hover:text-blue-600 transition-colors">
+                  {{ transaction.title }}
+                </h3>
+                <p class="mt-0.5 text-xs text-slate-400">
+                  ID: #{{ transaction.id?.toString()?.padStart(6, '0') || '000000' }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Description si disponible -->
+            @if (transaction.body) {
+              <p class="mt-2 text-sm text-slate-600 line-clamp-2">
+                {{ transaction.body }}
+              </p>
+            }
+
+            <!-- Métadonnées -->
+            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+              <div class="flex items-center gap-1.5 text-xs text-slate-400">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>{{ transaction.createdAt || 'Date inconnue' }}</span>
+              </div>
+              <button class="text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors">
+                Détails →
+              </button>
+            </div>
+
+            <!-- Effet de survol -->
+            <div class="absolute inset-0 -z-10 bg-gradient-to-r from-blue-50/0 via-blue-50/0 to-blue-50/0 group-hover:from-blue-50/20 group-hover:via-blue-50/20 group-hover:to-blue-50/20 transition-all duration-500"></div>
+          </div>
+        } @empty {
+          <!-- État vide -->
+          <div class="col-span-full flex flex-col items-center justify-center rounded-2xl bg-white p-12 shadow-sm border border-slate-200 border-dashed">
+            <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-50">
+              <svg class="h-8 w-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold text-slate-700">Aucune transaction</h3>
+            <p class="mt-1 text-sm text-slate-400">Commencez par créer votre première transaction</p>
+          </div>
+        }
+      </div>
+
+    
+    }
+  </div>
+</div>
+
